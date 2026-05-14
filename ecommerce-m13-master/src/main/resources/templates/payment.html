@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment | ShopEase</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #7c3aed;
+      --light: #f9fafb;
+      --dark: #111827;
+      --success: #10b981;
+      --gray: #6b7280;
+      --transition: all 0.3s ease;
+      --customer-gradient: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Montserrat", sans-serif; }
+
+    body { background: var(--light); color: var(--dark); min-height: 100vh; display: flex; flex-direction: column; }
+
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 5%; background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      position: sticky; top: 0; z-index: 1000;
+    }
+
+    .logo a { display: flex; align-items: center; text-decoration: none; color: var(--primary); }
+    .logo i { font-size: 2rem; margin-right: 10px; }
+    .logo h1 { font-size: 1.8rem; font-weight: 700; }
+
+    .customer-badge {
+      background: var(--customer-gradient); color: white;
+      padding: 5px 12px; border-radius: 20px; font-size: 0.8rem;
+      margin-left: 10px; display: flex; align-items: center; gap: 5px;
+    }
+
+    .logout-btn {
+      padding: 10px 20px; border-radius: 8px; border: 2px solid var(--primary);
+      color: var(--primary); text-decoration: none; font-weight: 600;
+      transition: var(--transition); display: flex; align-items: center; gap: 8px;
+    }
+    .logout-btn:hover { background: rgba(37,99,235,0.1); }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 2rem; flex: 1; }
+
+    .page-title {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white; padding: 2rem; border-radius: 15px;
+      text-align: center; margin-bottom: 2rem;
+    }
+    .page-title h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+
+    .payment-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+    .card-box {
+      background: white; border-radius: 16px; padding: 2rem;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+    }
+
+    .card-box h3 { font-size: 1.2rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
+    .card-box h3 i { color: var(--secondary); }
+
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--gray); }
+
+    .form-group input {
+      width: 100%; padding: 12px 15px; border: 2px solid #e5e7eb;
+      border-radius: 8px; font-size: 1rem; font-family: "Montserrat", sans-serif;
+      transition: var(--transition); outline: none;
+    }
+    .form-group input:focus { border-color: var(--secondary); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .card-type-icons { display: flex; gap: 10px; margin-bottom: 1rem; }
+    .card-type-icons img { height: 30px; opacity: 0.5; transition: var(--transition); }
+    .card-type-icons img.active { opacity: 1; }
+
+    .pay-btn {
+      width: 100%; padding: 15px; background: var(--customer-gradient);
+      color: white; border: none; border-radius: 10px; font-size: 1.1rem;
+      font-weight: 700; cursor: pointer; transition: var(--transition);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 1rem;
+    }
+    .pay-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+    .order-summary { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 5px 20px rgba(0,0,0,0.06); }
+    .order-summary h3 { font-size: 1.2rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
+    .order-summary h3 i { color: var(--secondary); }
+
+    .summary-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-size: 0.95rem; }
+    .summary-row:last-child { border-bottom: none; font-weight: 700; font-size: 1.1rem; color: var(--secondary); }
+
+    .info-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f3f4f6; }
+    .info-row i { color: var(--secondary); margin-top: 3px; }
+    .info-row span { font-size: 0.9rem; color: var(--gray); }
+
+    .secure-badge {
+      display: flex; align-items: center; gap: 8px; justify-content: center;
+      margin-top: 1rem; color: var(--gray); font-size: 0.8rem;
+    }
+    .secure-badge i { color: var(--success); }
+
+    .alert { padding: 14px; border-radius: 8px; font-weight: 600; margin-bottom: 1rem; }
+    .alert-success { background: #ecfdf5; color: #065f46; }
+    .alert-danger { background: #fef2f2; color: #991b1b; }
+
+    .footer { background: #1e293b; color: white; text-align: center; padding: 1.5rem; margin-top: auto; }
+
+    @media(max-width: 768px) {
+      .payment-layout { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">
+      <a href="/customer/home">
+        <i class="fas fa-shopping-bag"></i>
+        <h1>ShopEase</h1>
+      </a>
+      <span class="customer-badge"><i class="fas fa-user"></i> Customer</span>
+    </div>
+    <a href="/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+
+  <main class="container">
+
+    <div class="page-title">
+      <h1><i class="fas fa-credit-card"></i> Secure Payment</h1>
+      <p>Enter your card details to complete the order</p>
+    </div>
+
+    <div th:if="${session.pass}" class="alert alert-success" th:text="${session.pass}"></div>
+    <div th:if="${session.fail}" class="alert alert-danger" th:text="${session.fail}"></div>
+
+    <div class="payment-layout">
+
+      <!-- Card Form -->
+      <div class="card-box">
+        <h3><i class="fas fa-credit-card"></i> Card Details</h3>
+
+        <div class="card-type-icons">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/0/04/Visa.svg" alt="Visa" id="visa-icon" />
+          <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard" id="mc-icon" />
+          <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/American_Express_logo_%282018%29.svg" alt="Amex" id="amex-icon" />
+        </div>
+
+        <form id="paymentForm">
+          <div class="form-group">
+            <label>Card Number</label>
+            <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" required />
+          </div>
+
+          <div class="form-group">
+            <label>Cardholder Name</label>
+            <input type="text" id="cardName" placeholder="Name on card" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Expiry Date</label>
+              <input type="text" id="expiry" placeholder="MM/YY" maxlength="5" required />
+            </div>
+            <div class="form-group">
+              <label>CVV</label>
+              <input type="password" id="cvv" placeholder="•••" maxlength="3" required />
+            </div>
+          </div>
+
+          <button type="submit" class="pay-btn">
+            <i class="fas fa-lock"></i>
+            Pay <span th:text="'₹' + ${amount/100}"></span>
+          </button>
+        </form>
+
+        <div class="secure-badge">
+          <i class="fas fa-shield-alt"></i> 256-bit SSL Secured Payment
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="order-summary">
+        <h3><i class="fas fa-receipt"></i> Order Summary</h3>
+
+        <div class="info-row">
+          <i class="fas fa-map-marker-alt"></i>
+          <span th:text="${address}"></span>
+        </div>
+
+        <div class="info-row">
+          <i class="fas fa-mobile-alt"></i>
+          <span th:text="${mobile}"></span>
+        </div>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span th:text="'₹' + ${amount/100}"></span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span>Free</span>
+        </div>
+        <div class="summary-row">
+          <span>Total</span>
+          <span th:text="'₹' + ${amount/100}"></span>
+        </div>
+
+        <div style="margin-top:1.5rem; background:#f8f9fa; padding:1rem; border-radius:10px; font-size:0.85rem; color:var(--gray);">
+          <i class="fas fa-info-circle"></i>
+          Wrong address or mobile? <a href="/customer/manage-profile" style="color:var(--secondary);">Update Profile</a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 ShopEase. All Rights Reserved.</p>
+  </footer>
+
+  <script th:inline="javascript">
+    const confirmUrl = [[${url}]];
+
+    // Format card number with spaces
+    document.getElementById('cardNumber').addEventListener('input', function(e) {
+      let val = e.target.value.replace(/\D/g, '').substring(0, 16);
+      e.target.value = val.replace(/(.{4})/g, '$1 ').trim();
+
+      // Highlight card type
+      document.querySelectorAll('.card-type-icons img').forEach(i => i.classList.remove('active'));
+      if (val.startsWith('4')) document.getElementById('visa-icon').classList.add('active');
+      else if (val.startsWith('5')) document.getElementById('mc-icon').classList.add('active');
+      else if (val.startsWith('3')) document.getElementById('amex-icon').classList.add('active');
+    });
+
+    // Format expiry
+    document.getElementById('expiry').addEventListener('input', function(e) {
+      let val = e.target.value.replace(/\D/g, '').substring(0, 4);
+      if (val.length >= 2) val = val.substring(0,2) + '/' + val.substring(2);
+      e.target.value = val;
+    });
+
+    // Handle payment form submit
+    document.getElementById('paymentForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
+      const cardName = document.getElementById('cardName').value.trim();
+      const expiry = document.getElementById('expiry').value.trim();
+      const cvv = document.getElementById('cvv').value.trim();
+
+      if (cardNumber.length < 12) { alert('Please enter a valid card number (minimum 12 digits)'); return; }
+      if (cardName.length < 2) { alert('Please enter the cardholder name'); return; }
+      if (expiry.length < 5) { alert('Please enter a valid expiry date (MM/YY)'); return; }
+      if (cvv.length < 3) { alert('Please enter a valid CVV'); return; }
+
+      const btn = document.querySelector('.pay-btn');
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing Payment...';
+      btn.disabled = true;
+
+      // Simulate processing delay then redirect to confirm
+      setTimeout(function() {
+        const fakePaymentId = 'PAY_' + Math.random().toString(36).substring(2, 15).toUpperCase();
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = confirmUrl;
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'razorpay_payment_id';
+        input.value = fakePaymentId;
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+      }, 2000);
+    });
+  </script>
+
+</body>
+</html>

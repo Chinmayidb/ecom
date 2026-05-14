@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book Delivery Slot | ShopEase</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #7c3aed;
+      --light: #f9fafb;
+      --dark: #111827;
+      --success: #10b981;
+      --danger: #ef4444;
+      --gray: #6b7280;
+      --transition: all 0.3s ease;
+      --customer-gradient: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Montserrat", sans-serif; }
+
+    body { background: var(--light); color: var(--dark); min-height: 100vh; display: flex; flex-direction: column; }
+
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 5%; background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      position: sticky; top: 0; z-index: 1000;
+    }
+
+    .logo a { display: flex; align-items: center; text-decoration: none; color: var(--primary); }
+    .logo i { font-size: 2rem; margin-right: 10px; }
+    .logo h1 { font-size: 1.8rem; font-weight: 700; }
+
+    .customer-badge {
+      background: var(--customer-gradient); color: white;
+      padding: 5px 12px; border-radius: 20px; font-size: 0.8rem;
+      margin-left: 10px; display: flex; align-items: center; gap: 5px;
+    }
+
+    .logout-btn {
+      padding: 10px 20px; border-radius: 8px; border: 2px solid var(--primary);
+      color: var(--primary); text-decoration: none; font-weight: 600;
+      transition: var(--transition); display: flex; align-items: center; gap: 8px;
+    }
+    .logout-btn:hover { background: rgba(37,99,235,0.1); }
+
+    .container { max-width: 700px; margin: 0 auto; padding: 2rem; flex: 1; }
+
+    .page-title {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white; padding: 2rem; border-radius: 15px;
+      text-align: center; margin-bottom: 2rem;
+    }
+    .page-title h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .page-title p { opacity: 0.9; }
+
+    .alert { padding: 14px; border-radius: 8px; font-weight: 600; margin-bottom: 1rem; }
+    .alert-success { background: #ecfdf5; color: #065f46; }
+    .alert-danger { background: #fef2f2; color: #991b1b; }
+
+    .slot-card {
+      background: white; border-radius: 16px; padding: 2rem;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+    }
+
+    .form-group { margin-bottom: 1.5rem; }
+
+    .form-group label {
+      display: block; font-size: 0.9rem; font-weight: 600;
+      margin-bottom: 8px; color: var(--dark);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .form-group label i { color: var(--secondary); }
+
+    .date-input {
+      width: 100%; padding: 12px 15px; border: 2px solid #e5e7eb;
+      border-radius: 8px; font-size: 1rem; font-family: "Montserrat", sans-serif;
+      transition: var(--transition); outline: none; color: var(--dark);
+      background: var(--light);
+    }
+    .date-input:focus { border-color: var(--secondary); background: white; }
+
+    .slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+    .slot-option { display: none; }
+
+    .slot-label {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 1.2rem 1rem; background: var(--light); border: 2px solid #e5e7eb;
+      border-radius: 12px; cursor: pointer; transition: var(--transition); text-align: center;
+    }
+    .slot-label:hover { border-color: var(--secondary); background: #f5f3ff; }
+    .slot-option:checked + .slot-label {
+      border-color: var(--secondary); background: #ede9fe;
+    }
+
+    .slot-icon { font-size: 1.8rem; }
+    .slot-name { font-size: 0.9rem; font-weight: 600; color: var(--dark); }
+    .slot-time { font-size: 0.75rem; color: var(--gray); }
+
+    .submit-btn {
+      width: 100%; padding: 15px; background: var(--customer-gradient);
+      color: white; border: none; border-radius: 10px; font-size: 1rem;
+      font-weight: 700; cursor: pointer; transition: var(--transition);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 1.5rem; box-shadow: 0 4px 15px rgba(124,58,237,0.3);
+    }
+    .submit-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+    .skip-link {
+      display: block; text-align: center; margin-top: 1rem;
+      color: var(--gray); font-size: 0.88rem; text-decoration: none;
+      transition: var(--transition);
+    }
+    .skip-link:hover { color: var(--secondary); }
+
+    .footer { background: #1e293b; color: white; text-align: center; padding: 1.5rem; margin-top: auto; }
+
+    @media(max-width: 576px) { .slot-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">
+      <a href="/customer/home">
+        <i class="fas fa-shopping-bag"></i>
+        <h1>ShopEase</h1>
+      </a>
+      <span class="customer-badge"><i class="fas fa-user"></i> Customer</span>
+    </div>
+    <a href="/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+
+  <main class="container">
+
+    <div class="page-title">
+      <h1><i class="fas fa-truck"></i> Book Your Delivery</h1>
+      <p>Order confirmed! Pick the date and time slot that works best for you.</p>
+    </div>
+
+    <div th:if="${session.pass}" class="alert alert-success">
+      <i class="fas fa-check-circle"></i> <span th:text="${session.pass}"></span>
+    </div>
+    <div th:if="${session.fail}" class="alert alert-danger">
+      <i class="fas fa-exclamation-circle"></i> <span th:text="${session.fail}"></span>
+    </div>
+
+    <th:block th:text="${@messageRemover.remove()}"></th:block>
+
+    <div class="slot-card">
+      <form th:action="@{'/customer/delivery-slot/' + ${orderId}}" method="post">
+
+        <div class="form-group">
+          <label><i class="fas fa-calendar-alt"></i> Preferred Delivery Date</label>
+          <input type="date" id="deliveryDate" name="deliveryDate" class="date-input" required/>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fas fa-clock"></i> Preferred Time Slot</label>
+          <div class="slot-grid">
+            <div>
+              <input type="radio" name="deliverySlot" id="morning" value="MORNING" class="slot-option" required/>
+              <label for="morning" class="slot-label">
+                <span class="slot-icon">🌅</span>
+                <span class="slot-name">Morning</span>
+                <span class="slot-time">8 AM – 12 PM</span>
+              </label>
+            </div>
+            <div>
+              <input type="radio" name="deliverySlot" id="afternoon" value="AFTERNOON" class="slot-option"/>
+              <label for="afternoon" class="slot-label">
+                <span class="slot-icon">☀️</span>
+                <span class="slot-name">Afternoon</span>
+                <span class="slot-time">12 PM – 5 PM</span>
+              </label>
+            </div>
+            <div>
+              <input type="radio" name="deliverySlot" id="evening" value="EVENING" class="slot-option"/>
+              <label for="evening" class="slot-label">
+                <span class="slot-icon">🌆</span>
+                <span class="slot-name">Evening</span>
+                <span class="slot-time">5 PM – 9 PM</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn">
+          <i class="fas fa-calendar-check"></i> Confirm Slot
+        </button>
+
+      </form>
+
+      <a href="/customer/order-history" class="skip-link">Skip for now →</a>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 ShopEase. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    const minDate = d.toISOString().split('T')[0];
+    document.getElementById('deliveryDate').min = minDate;
+    document.getElementById('deliveryDate').value = minDate;
+  </script>
+
+</body>
+</html>

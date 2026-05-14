@@ -1,0 +1,33 @@
+package com.jsp.ecommerce.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.jsp.ecommerce.service.CouponService;
+
+import jakarta.servlet.http.HttpSession;
+
+@Controller
+public class CouponController {
+
+    @Autowired
+    CouponService couponService;
+
+    @PostMapping("/apply-coupon")
+    public String applyCoupon(@RequestParam String code,
+                              @RequestParam double total,
+                              HttpSession session) {
+
+        String response = couponService.applyCoupon(code, total);
+
+        if (response.equals("VALID")) {
+            session.setAttribute("pass", "Coupon Applied Successfully");
+        } else {
+            session.setAttribute("fail", response);
+        }
+
+        return "redirect:/customer/cart";
+    }
+}

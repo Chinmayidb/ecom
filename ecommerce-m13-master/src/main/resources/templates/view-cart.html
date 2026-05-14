@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Cart | ShopEase</title>
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+  />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #7c3aed;
+      --light: #f9fafb;
+      --dark: #111827;
+      --success: #10b981;
+      --danger: #ef4444;
+      --gray: #6b7280;
+      --transition: all 0.3s ease;
+      --customer-gradient: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Montserrat", sans-serif;
+    }
+
+    body {
+      background: var(--light);
+      color: var(--dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 5%;
+      background: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    .logo a {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      color: var(--primary);
+    }
+
+    .logo i {
+      font-size: 2rem;
+      margin-right: 10px;
+    }
+
+    .logo h1 {
+      font-size: 1.8rem;
+    }
+
+    .logout-btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .logout-btn:hover {
+      background: rgba(37,99,235,0.1);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 2rem;
+      width: 100%;
+    }
+
+    .page-title {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 2rem;
+      border-radius: 15px;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .cart-container {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+    }
+
+    .cart-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .cart-table th,
+    .cart-table td {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
+
+    .cart-table th {
+      background: #f8f9fa;
+    }
+
+    .product-img {
+      width: 90px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .product-name {
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .product-desc {
+      color: var(--gray);
+      font-size: 0.9rem;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f1f1f1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-decoration: none;
+      color: black;
+      transition: var(--transition);
+    }
+
+    .qty-btn:hover {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .total-price {
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    /* Coupon */
+    .coupon-container {
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .coupon-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .coupon-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+      outline: none;
+    }
+
+    .coupon-input:focus {
+      border-color: var(--secondary);
+    }
+
+    .coupon-btn {
+      background: var(--customer-gradient);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .coupon-btn:hover {
+      opacity: 0.9;
+    }
+
+    .cart-summary {
+      margin-top: 2rem;
+      background: #f8f9fa;
+      padding: 1.5rem;
+      border-radius: 10px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .summary-row.total {
+      border-top: 1px solid #ddd;
+      padding-top: 12px;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .cart-footer {
+      margin-top: 2rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 22px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(37,99,235,0.1);
+    }
+
+    .alert {
+      margin-bottom: 1rem;
+      padding: 14px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .alert-success {
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .alert-danger {
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .empty-cart {
+      text-align: center;
+      padding: 3rem 0;
+    }
+
+    .footer {
+      margin-top: auto;
+      background: #1e293b;
+      color: white;
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    @media(max-width:768px){
+      .cart-footer{
+        flex-direction: column;
+      }
+
+      .btn{
+        width:100%;
+        text-align:center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">
+      <a href="/customer/home">
+        <i class="fas fa-shopping-bag"></i>
+        <h1>ShopEase</h1>
+      </a>
+    </div>
+
+    <a href="/logout" class="logout-btn">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+  </nav>
+
+  <main class="container">
+
+    <div class="page-title">
+      <h1>Your Shopping Cart</h1>
+      <p>Review and manage your selected items</p>
+    </div>
+
+    <!-- Success Message -->
+    <div th:if="${session.pass}" class="alert alert-success">
+      <span th:text="${session.pass}"></span>
+    </div>
+
+    <!-- Error Message -->
+    <div th:if="${session.fail}" class="alert alert-danger">
+      <span th:text="${session.fail}"></span>
+    </div>
+
+    <th:block th:text="${@messageRemover.remove()}"></th:block>
+
+    <div class="cart-container">
+
+      <!-- CART ITEMS -->
+      <div th:if="${items != null and !items.empty}">
+
+        <table class="cart-table">
+
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr th:each="item:${items}">
+
+              <td>
+                <img
+                  class="product-img"
+                  th:src="${item.product.imageUrl}"
+                  th:alt="${item.product.name}"
+                />
+              </td>
+
+              <td>
+                <div
+                  class="product-name"
+                  th:text="${item.product.name}">
+                </div>
+
+                <div
+                  class="product-desc"
+                  th:text="${item.product.description}">
+                </div>
+              </td>
+
+              <td th:text="'₹' + ${item.price}"></td>
+
+              <td>
+                <div class="quantity-control">
+
+                  <a
+                    th:href="'/customer/decrease/'+${item.id}"
+                    class="qty-btn">
+                    <i class="fas fa-minus"></i>
+                  </a>
+
+                  <span th:text="${item.quantity}"></span>
+
+                  <a
+                    th:href="'/customer/increase/'+${item.id}"
+                    class="qty-btn">
+                    <i class="fas fa-plus"></i>
+                  </a>
+
+                </div>
+              </td>
+
+              <td
+                class="total-price"
+                th:text="'₹' + ${item.price * item.quantity}">
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+        <!-- SUMMARY -->
+        <div class="cart-summary">
+
+          <h3 style="margin-bottom:15px;">Order Summary</h3>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span th:text="'₹' + ${total}"></span>
+          </div>
+
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span>Free</span>
+          </div>
+
+          <!-- Coupon Form -->
+          <div class="coupon-container">
+
+            <form
+              action="/customer/apply-coupon"
+              method="post"
+              class="coupon-form">
+
+              <input
+                type="text"
+                name="code"
+                placeholder="Enter Coupon Code"
+                required
+                class="coupon-input"
+              />
+
+              <input
+                type="hidden"
+                name="total"
+                th:value="${total}"
+              />
+
+              <button type="submit" class="coupon-btn">
+                <i class="fas fa-tags"></i> Apply
+              </button>
+
+            </form>
+
+          </div>
+
+          <!-- Discount -->
+          <div
+            class="summary-row"
+            th:if="${session.discount != null}">
+
+            <span>Discount</span>
+
+            <span
+              style="color:green;font-weight:600;"
+              th:text="'- ₹' + ${session.discount}">
+            </span>
+
+          </div>
+
+          <!-- Final Total -->
+          <div class="summary-row total">
+
+            <span>Total</span>
+
+            <span
+              th:if="${session.finalTotal != null}"
+              th:text="'₹' + ${session.finalTotal}">
+            </span>
+
+            <span
+              th:if="${session.finalTotal == null}"
+              th:text="'₹' + ${total}">
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- EMPTY CART -->
+      <div
+        th:if="${items == null or items.empty}"
+        class="empty-cart">
+
+        <i
+          class="fas fa-shopping-cart"
+          style="font-size:4rem;color:#ccc;margin-bottom:1rem;">
+        </i>
+
+        <p style="margin-bottom:1rem;">
+          Your cart is empty
+        </p>
+
+        <a href="/customer/products" class="btn btn-primary">
+          Continue Shopping
+        </a>
+
+      </div>
+
+      <!-- FOOTER BUTTONS -->
+      <div
+        class="cart-footer"
+        th:if="${items != null and !items.empty}">
+
+        <a href="/customer/products" class="btn btn-secondary">
+          <i class="fas fa-arrow-left"></i>
+          Continue Shopping
+        </a>
+
+        <a href="/customer/payment" class="btn btn-primary">
+          <i class="fas fa-credit-card"></i>
+          Proceed to Payment
+        </a>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 ShopEase. All Rights Reserved.</p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,44 @@
+package com.jsp.ecommerce.service;
+
+import java.time.LocalDate;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.jsp.ecommerce.entity.Coupon;
+import com.jsp.ecommerce.repository.CouponRepository;
+
+@Service
+public class CouponService {
+
+    @Autowired
+    CouponRepository couponRepository;
+
+    public String applyCoupon(String code, double totalAmount) {
+
+        Coupon coupon = couponRepository.findByCode(code).orElse(null);
+
+        if (coupon == null)
+            return "Invalid Coupon";
+
+        if (!coupon.isActive())
+            return "Coupon Disabled";
+
+        if (coupon.getExpiryDate().isBefore(LocalDate.now()))
+            return "Coupon Expired";
+
+        if (totalAmount < coupon.getMinimumAmount())
+            return "Minimum amount should be ₹" + coupon.getMinimumAmount();
+
+        return "VALID";
+    }
+
+    public double calculateDiscount(Coupon coupon, double totalAmount) {
+
+        if (coupon.getType().equalsIgnoreCase("PERCENTAGE")) {
+            return totalAmount - (totalAmount * coupon.getDiscount() / 100);
+        } else {
+            return totalAmount - coupon.getDiscount();
+        }
+    }
+}
